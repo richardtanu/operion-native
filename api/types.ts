@@ -982,9 +982,9 @@ export interface UnreadCountResponse {
   unreadCount: number;
 }
 
-// ---------- Units and their fitted parts (BE-42) ----------
+// ---------- Units and their fitted parts (BE-43) ----------
 
-/** `GET /airsoft-units`: every unit in the caller's tree; since BE-42 each says its store. */
+/** `GET /airsoft-units`: every unit in the caller's tree; since BE-43 each says its store. */
 export interface UnitResponse {
   id: string;
   serialNumber: string | null;
@@ -1029,7 +1029,7 @@ export interface UnitPartResponse {
   condition: PartCondition | (string & {}) | null;
   technicianAssessment: string | null;
   notes: string | null;
-  /** Set only once a part was taken off (kept from before BE-42). */
+  /** Set only once a part was taken off (kept from before BE-43). */
   usageDays: number | null;
   expectedLifespanDays: number | null;
   daysOnUnit: number | null;

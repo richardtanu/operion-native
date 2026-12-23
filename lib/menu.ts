@@ -107,7 +107,7 @@ export function inventoryMenu(atHq: boolean): MenuEntry[] {
 }
 
 /**
- * Units and their parts (read-only since 23 Dec 2026, BE-42): anyone signed
+ * Units and their parts (read-only since 23 Dec 2026, BE-43): anyone signed
  * in reads the units of their tree. Work orders and service events join this
  * group when the app gets them.
  */

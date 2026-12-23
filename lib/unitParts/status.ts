@@ -3,7 +3,7 @@ import type { PartLifeStatus, UnitPartResponse } from '../../api/types';
 
 /**
  * A part's colour on the unit parts map. The server says how worn it is by
- * age (`lifeStatus`, BE-42's PartLifeRule, with the store's end-of-life
+ * age (`lifeStatus`, BE-43's PartLifeRule, with the store's end-of-life
  * warning days); a person may also have recorded it WORN or FAILED. The map
  * shows the worse of the two, so a failed cylinder never shows as Good just
  * because it's young (decided with the plan, 23 Dec 2026).

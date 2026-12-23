@@ -10,7 +10,7 @@ import { AkGearboxDiagram } from '../../components/diagrams/AkGearbox';
  * is keyed by part type name. Pins are in % of the image, so they hold their
  * place at any size. Which parts sit inside an assembly (the gearbox) is
  * decided here too, by part type, until the backend links a part to its
- * assembly (`parent_unit_part_id`, proposed in BE-42).
+ * assembly (`parent_unit_part_id`, proposed in BE-43).
  *
  * One platform for the February 2027 demo: the AK. Later: M4, Hi-Capa,
  * VSR-10, a per-unit adjustment, and layouts stored on the server.

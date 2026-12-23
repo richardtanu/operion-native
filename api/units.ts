@@ -11,7 +11,7 @@ export function listUnits(token: string): Promise<UnitResponse[]> {
   return apiRequest<UnitResponse[]>('/airsoft-units', { token });
 }
 
-/** The parts fitted now, each with its age against its lifespan (BE-42). */
+/** The parts fitted now, each with its age against its lifespan (BE-43). */
 export function listFittedParts(unitId: string, token: string): Promise<UnitPartResponse[]> {
   return apiRequest<UnitPartResponse[]>(`/unit-parts/${unitId}`, { token });
 }

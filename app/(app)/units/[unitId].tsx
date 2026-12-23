@@ -26,7 +26,7 @@ function lifeLine(part: UnitPartResponse): string {
   return `${-part.daysLeft} day${part.daysLeft === -1 ? '' : 's'} past its life`;
 }
 
-// UNIT-02 — one unit's parts map (read-only, brief of 23 Dec 2026, BE-42).
+// UNIT-02 — one unit's parts map (read-only, brief of 23 Dec 2026, BE-43).
 // The unit photo with a pin on each fitted part and a line to its photo box;
 // External / Internal switches which parts show (Internal fades the photo).
 // Tapping a pin or box selects the part; tapping an assembly's pin (the

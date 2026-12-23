@@ -15,7 +15,7 @@ import { vocabulary } from '../../../theme/strings';
 
 // UNIT-01 — Units: every unit in your store (HQ: in every store), each
 // opening its parts map. Read-only: anyone signed in reads the units of
-// their tree (BE-42); fitting and replacing parts wait for the permission
+// their tree (BE-43); fitting and replacing parts wait for the permission
 // matrix. Labels come from theme/strings.ts (AirsoftUnit is due to become
 // ServiceableUnit).
 export default function UnitListScreen() {
