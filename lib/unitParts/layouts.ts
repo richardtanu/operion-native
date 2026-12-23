@@ -12,7 +12,7 @@ import { AkGearboxDiagram } from '../../components/diagrams/AkGearbox';
  * decided here too, by part type, until the backend links a part to its
  * assembly (`parent_unit_part_id`, proposed in BE-43).
  *
- * One platform for the February 2027 demo: the AK. Later: M4, Hi-Capa,
+ * Two platforms so far: the AK and the Hi-Capa (GBB pistol). Later: M4,
  * VSR-10, a per-unit adjustment, and layouts stored on the server.
  */
 
@@ -113,14 +113,59 @@ export const AK_LAYOUT: PlatformLayout = {
 };
 
 /**
+ * The Hi-Capa photo is Blitz's KJW KP-05 (MKM00227), 1000 × 688, muzzle to
+ * the left, cut out of its mat. No assemblies yet: the slide's insides sit on
+ * the Internal view. The hammer shows outside on a Hi-Capa; its spring, the
+ * sear and the valve knocker don't. Part types are HQ's list (BE-29), with
+ * the GBB pistol types added for this unit; the blowback housing is filed
+ * under "Piston", the recoil spring under "Spring".
+ */
+export const HICAPA_LAYOUT: PlatformLayout = {
+  key: 'hicapa',
+  name: 'Hi-Capa',
+  photo: require('../../assets/units/hicapa/unit.png'),
+  aspect: 1000 / 688,
+  assemblies: {},
+  slots: {
+    // Outside
+    'outer barrel': out('Outer barrel', 3, 17, 'top'),
+    'front sight': out('Front sight', 7, 10, 'top'),
+    'receiver (upper)': out('Slide', 38, 14, 'top'),
+    'rear sight': out('Rear sight', 77, 6, 'top'),
+    hammer: out('Hammer', 85.5, 21, 'top'),
+    'receiver (lower)': out('Frame', 40, 26, 'bottom'),
+    'trigger assembly': out('Trigger', 56, 40, 'bottom'),
+    grip: out('Grip', 76, 70, 'bottom'),
+    'gbb pistol magazine': out('Magazine', 84, 93, 'bottom'),
+    // Inside the slide, along the barrel
+    'inner barrel': inn('Inner barrel', 22, 16, 'top'),
+    'hop-up bucking': inn('Bucking', 46, 16, 'top'),
+    'hop-up unit': inn('Hop-up', 52, 14, 'top'),
+    nozzle: inn('Nozzle', 62, 15, 'top'),
+    'nozzle return spring': inn('Nozzle spring', 67, 11, 'top'),
+    piston: inn('Blowback housing', 74, 14, 'top'),
+    // Under the barrel and inside the frame
+    'spring guide': inn('Guide rod', 12, 24, 'bottom'),
+    spring: inn('Recoil spring', 30, 24, 'bottom'),
+    'hop-up arm': inn('Hop-up arm', 56, 21, 'bottom'),
+    'valve knocker': inn('Valve knocker', 74, 26, 'bottom'),
+    sear: inn('Sear', 80, 31, 'bottom'),
+    'hammer spring': inn('Hammer spring', 86, 58, 'bottom'),
+  },
+};
+
+/**
  * Which layout a unit uses. Units carry free-text brand/model/name and no
  * platform yet (`airsoft_units.model_id` points at an empty, unused
- * `airsoft_models` table), so for the demo an AK is any unit whose name or
- * model says "AK". A unit with no layout lists its parts without a map.
+ * `airsoft_models` table), so an AK is any unit whose name or model says
+ * "AK", and a Hi-Capa one that says "Hi-Capa" (or "HiCapa"). A unit with no
+ * layout lists its parts without a map.
  */
 export function layoutForUnit(unit: Pick<UnitResponse, 'name' | 'model'>): PlatformLayout | null {
   const text = `${unit.name ?? ''} ${unit.model ?? ''}`;
-  return /\bAK\b|\bAK-?\d/i.test(text) ? AK_LAYOUT : null;
+  if (/\bAK\b|\bAK-?\d/i.test(text)) return AK_LAYOUT;
+  if (/hi-?\s?capa/i.test(text)) return HICAPA_LAYOUT;
+  return null;
 }
 
 export function slotKey(partTypeName: string | null): string {
