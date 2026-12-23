@@ -210,12 +210,12 @@ export default function UnitPartsMapScreen() {
           ) : null}
         </>
       ) : (
-        <Callout>{`No map for this model yet. Its parts are listed below.`}</Callout>
+        <Callout>{`There's no picture of this model to show its parts on yet, so they're listed below.`}</Callout>
       )}
 
       {listed.length > 0 ? (
         <>
-          <Section>{map ? `Not on the map (${listed.length})` : `Parts fitted (${listed.length})`}</Section>
+          <Section>{map ? `Not shown on the picture (${listed.length})` : `Parts fitted (${listed.length})`}</Section>
           <View style={{ backgroundColor: color.panel, borderRadius: radius.lg, borderWidth: border.hair, borderColor: color.hair, overflow: 'hidden' }}>
             {listed.map((part, i) => {
               const status = partStatus(part);

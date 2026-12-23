@@ -73,7 +73,7 @@ export default function UnitListScreen() {
                 unit.serialNumber ? `Serial ${unit.serialNumber}` : null,
                 unit.healthScore != null ? `Health ${unit.healthScore}` : null,
                 stores.size > 1 ? unit.tenantName : null,
-                mapped ? null : 'No map yet',
+                mapped ? null : 'Parts as a list',
               ]
                 .filter(Boolean)
                 .join(' · ')}
