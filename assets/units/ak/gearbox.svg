@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" fill="#dfe2e1" stroke="#6a7073" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M270 130H1190V345H1130V545H1010L960 520H880L850 545H440L400 480V345H270Z" fill="#eceeed"/>
+<path d="M1190 215H1310V265H1190Z" fill="#c4c9c8"/>
+<rect x="820" y="160" width="370" height="160" rx="8" fill="#c4c9c8"/>
+<rect x="620" y="185" width="240" height="110" rx="6"/><path d="M640 295V318M670 295V318M700 295V318M730 295V318M760 295V318"/>
+<rect x="290" y="190" width="40" height="100" rx="6" fill="#c4c9c8"/>
+<path d="M330 285L360 195L390 285L420 195L450 285L480 195L510 285L540 195L570 285L600 195L620 285" fill="none"/>
+<g stroke-dasharray="15 9" stroke-width="13"><circle cx="500" cy="440" r="48"/><circle cx="630" cy="430" r="66"/><circle cx="785" cy="430" r="72"/></g>
+<g fill="#fff"><circle cx="500" cy="440" r="14"/><circle cx="630" cy="430" r="16"/><circle cx="785" cy="430" r="18"/></g>
+<path d="M930 400H1080V440H930ZM985 440C985 480 975 500 950 510" fill="#c4c9c8"/>
+</svg>

@@ -140,6 +140,8 @@ export interface PartResponse {
   tenantName: string;
   /** BE-28: HQ's price for it (a store item shows its HQ item's). Null unless OWNER+ or an HQ admin. */
   hqPrice: number | null;
+  /** BE-44: the item's photo (an upload; view it with GET /uploads/{id}), or null. */
+  photoUploadId: string | null;
 }
 
 /** PATCH /parts/{id}/hq-flags — HQ admins only. Null leaves a value unchanged; selling needs a price (BE-28). */
@@ -878,7 +880,7 @@ export interface StockAdjustmentResponse {
 
 // ---------- Uploads (BE-23) ----------
 
-export type UploadPurpose = 'GOODS_RECEIPT_PHOTO' | 'EXPENSE_RECEIPT' | 'PURCHASE_RECEIPT';
+export type UploadPurpose = 'GOODS_RECEIPT_PHOTO' | 'EXPENSE_RECEIPT' | 'PURCHASE_RECEIPT' | 'PART_PHOTO';
 
 /** POST /uploads — JPEG/PNG/WebP/PDF, at most 5 MB. Type and size are signed into the URL. */
 export interface CreateUploadRequest {
@@ -980,4 +982,62 @@ export interface NotificationResponse {
 
 export interface UnreadCountResponse {
   unreadCount: number;
+}
+
+// ---------- Units and their fitted parts (BE-43) ----------
+
+/** `GET /airsoft-units`: every unit in the caller's tree; since BE-43 each says its store. */
+export interface UnitResponse {
+  id: string;
+  serialNumber: string | null;
+  name: string;
+  brand: string | null;
+  model: string | null;
+  type: string | null;
+  /** ACTIVE, MAINTENANCE, … — a plain string server-side. */
+  status: string;
+  tenantId: string;
+  tenantName: string;
+  healthScore: number | null;
+}
+
+/** The server's age rule (PartLifeRule): by days on the unit against the item's expected lifespan. */
+export type PartLifeStatus = 'NO_LIFESPAN' | 'GOOD' | 'DUE_SOON' | 'REPLACE';
+
+/** What a person recorded about the part, separate from its age. */
+export type PartCondition = 'NEW' | 'GOOD' | 'WORN' | 'FAILED' | 'RETIRED' | 'DONOR' | 'REFURBISHED';
+
+/**
+ * `GET /unit-parts/{unitId}` (fitted parts) and `/unit-parts/history/{unitId}`
+ * (every fitting). The unit must be in the caller's tree (else 400 "Unit not
+ * found"). `lifeStatus`, `daysLeft` are for fitted parts only.
+ */
+export interface UnitPartResponse {
+  /** The fitting (one row per part on a unit). */
+  airsoftUnitPartId: string;
+  unitName: string;
+  /** The item (stock row) fitted. */
+  partId: string;
+  partName: string;
+  partTypeId: string | null;
+  /** The part type is the position on the unit: one fitted part per type. */
+  partTypeName: string | null;
+  brand: string | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  status: 'INSTALLED' | 'REMOVED';
+  installedDate: string | null;
+  removedDate: string | null;
+  condition: PartCondition | (string & {}) | null;
+  technicianAssessment: string | null;
+  notes: string | null;
+  /** Set only once a part was taken off (kept from before BE-43). */
+  usageDays: number | null;
+  expectedLifespanDays: number | null;
+  daysOnUnit: number | null;
+  daysLeft: number | null;
+  lifeStatus: PartLifeStatus | null;
+  barcode: string | null;
+  /** BE-44: the fitted item's photo (one per item, the latest set), or null. */
+  photoUploadId: string | null;
 }
