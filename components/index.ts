@@ -23,3 +23,5 @@ export { SyncStateIndicator, type SyncState } from './SyncStateIndicator';
 export { TabBar } from './TabBar';
 export { Tap } from './Tap';
 export { TextField } from './TextField';
+export { UnitPartInfo } from './UnitPartInfo';
+export { UnitPartsMap } from './UnitPartsMap';

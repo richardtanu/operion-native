@@ -4,11 +4,11 @@ import { View } from 'react-native';
 import { BellButton, MenuGrid, Screen, Section, type MenuTileItem } from '../../../components';
 import { useAuth } from '../../../auth/AuthContext';
 import { listPendingStockAdjustments } from '../../../api/inventory';
-import { inventoryMenu, procurementMenu, type MenuEntry } from '../../../lib/menu';
+import { inventoryMenu, maintenanceMenu, procurementMenu, type MenuEntry } from '../../../lib/menu';
 import { useStoreInfo } from '../../../lib/useStoreInfo';
 import { useTheme } from '../../../theme/ThemeContext';
 
-// Menu tab: every procurement and inventory screen as an icon grid. Tiles a
+// Menu tab: every procurement, inventory and maintenance screen as an icon grid. Tiles a
 // role can't use stay, locked; Adjustments shows how many wait for a decision.
 export default function MenuScreen() {
   const { color, radius, border } = useTheme();
@@ -42,6 +42,7 @@ export default function MenuScreen() {
     <Screen title="Menu" leading="menu" trailing={<BellButton />}>
       {group('Procurement', procurementMenu(user), color.ink)}
       {group('Inventory', inventoryMenu(!!store?.atHq), color.info)}
+      {group('Maintenance', maintenanceMenu(), color.tag)}
     </Screen>
   );
 }

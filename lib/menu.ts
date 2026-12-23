@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
   Truck,
   Warehouse,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react-native';
 import type { UserProfileResponse } from '../api/types';
@@ -25,6 +26,7 @@ import {
   canLogPurchase,
   canSetSpendingLimits,
 } from '../auth/permissions';
+import { vocabulary } from '../theme/strings';
 
 export type MenuEntry = {
   key: string;
@@ -102,4 +104,13 @@ export function inventoryMenu(atHq: boolean): MenuEntry[] {
       lockedFor: atHq ? undefined : 'people signed in at HQ',
     },
   ];
+}
+
+/**
+ * Units and their parts (read-only since 23 Dec 2026, BE-42): anyone signed
+ * in reads the units of their tree. Work orders and service events join this
+ * group when the app gets them.
+ */
+export function maintenanceMenu(): MenuEntry[] {
+  return [{ key: 'units', label: vocabulary.serviceableUnitPlural, Icon: Wrench, href: '/(app)/units' }];
 }
