@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { Button, Callout, Card, Chip, Screen, Section, UnitPartInfo, UnitPartsMap } from '../../../components';
+import { Button, Callout, Card, Chip, PartPhoto, Screen, Section, Tap, UnitPartInfo, UnitPartsMap } from '../../../components';
 import { useAuth } from '../../../auth/AuthContext';
 import { listFittedParts, listUnits } from '../../../api/units';
 import { ApiError } from '../../../api/httpError';
 import type { UnitPartResponse, UnitResponse } from '../../../api/types';
 import { buildUnitMap, childrenOf, mostUrgent, nodesInView, type MapNode, type MapView } from '../../../lib/unitParts/buildMap';
 import { layoutForUnit, type Layer } from '../../../lib/unitParts/layouts';
-import { partStatus, STATUS_LABEL, STATUS_TONE, unitStatusLabel, unitStatusTone } from '../../../lib/unitParts/status';
+import { partStatus, STATUS_LABEL, STATUS_TONE, unitStatusLabel, unitStatusTone, type MapStatus } from '../../../lib/unitParts/status';
 import { useTheme } from '../../../theme/ThemeContext';
 import { textStyle } from '../../../theme/typeStyle';
 import { vocabulary } from '../../../theme/strings';
@@ -17,6 +17,9 @@ const LAYERS: { key: Layer; label: string }[] = [
   { key: 'external', label: 'External' },
   { key: 'internal', label: 'Internal' },
 ];
+
+/** Most attention first: Replace, Due soon, no lifespan, then Good. */
+const LIST_ORDER: Record<MapStatus, number> = { bad: 0, soon: 1, none: 2, ok: 3 };
 
 /** "19 days left", "37 days past its life", "No lifespan set". */
 function lifeLine(part: UnitPartResponse): string {
@@ -34,7 +37,10 @@ function lifeLine(part: UnitPartResponse): string {
 // selected. Colours: the worse of the part's age (the server's rule, with the
 // store's warning days) and its recorded condition; an assembly takes the
 // worst of itself and everything inside. Parts whose type has no place on
-// the layout are listed under the map, never hidden.
+// the layout are listed under the map, never hidden. A model with no layout
+// yet (the Hi-Capa) lists every part, most urgent first; tapping a row opens
+// its details under it, the most urgent one open to start with. Each part
+// shows its item's photo (BE-44) in its box, its row and its details.
 export default function UnitPartsMapScreen() {
   const { color, font, type: typeScale, radius, border } = useTheme();
   const { unitId } = useLocalSearchParams<{ unitId: string }>();
@@ -45,6 +51,8 @@ export default function UnitPartsMapScreen() {
   const [layer, setLayer] = useState<Layer | null>(null);
   const [inside, setInside] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The first part is opened once; closing it afterwards leaves the list closed.
+  const listOpened = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -63,13 +71,21 @@ export default function UnitPartsMapScreen() {
   const map = useMemo(() => (layout && parts ? buildUnitMap(parts, layout) : null), [layout, parts]);
 
   // First look: the outside if anything is recorded there, else the inside,
-  // with the part needing the most attention selected.
+  // with the part needing the most attention selected. Without a map, the
+  // most urgent part in the list opens.
   useEffect(() => {
+    if (unit && parts && !layout) {
+      if (listOpened.current) return;
+      listOpened.current = true;
+      const first = [...parts].sort((a, b) => LIST_ORDER[partStatus(a)] - LIST_ORDER[partStatus(b)])[0];
+      if (first) setSelectedId(first.airsoftUnitPartId);
+      return;
+    }
     if (!map || layer) return;
     const first: Layer = nodesInView(map.nodes, { layer: 'external' }).length ? 'external' : 'internal';
     setLayer(first);
     setSelectedId(mostUrgent(nodesInView(map.nodes, { layer: first }))?.id ?? null);
-  }, [map, layer]);
+  }, [map, layer, unit, parts, layout]);
 
   if (!unit || !parts) {
     return (
@@ -109,7 +125,7 @@ export default function UnitPartsMapScreen() {
   const toReplace = statuses.filter((s) => s === 'bad').length;
   const dueSoon = statuses.filter((s) => s === 'soon').length;
   const facts = [unit.model, unit.brand, unit.serialNumber ? `Serial ${unit.serialNumber}` : null].filter(Boolean).join(' · ');
-  const listed = map ? map.unplaced : parts;
+  const listed = [...(map ? map.unplaced : parts)].sort((a, b) => LIST_ORDER[partStatus(a)] - LIST_ORDER[partStatus(b)]);
 
   return (
     <Screen title={unit.name}>
@@ -203,16 +219,30 @@ export default function UnitPartsMapScreen() {
           <View style={{ backgroundColor: color.panel, borderRadius: radius.lg, borderWidth: border.hair, borderColor: color.hair, overflow: 'hidden' }}>
             {listed.map((part, i) => {
               const status = partStatus(part);
+              const open = part.airsoftUnitPartId === selectedId;
               return (
-                <View
-                  key={part.airsoftUnitPartId}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderTopWidth: i ? border.hair : 0, borderTopColor: color.hair }}
-                >
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ ...textStyle(typeScale.body), fontFamily: font.bodyMedium, color: color.ink }}>{part.partName}</Text>
-                    <Text style={{ ...textStyle(typeScale.helper), color: color.steel }}>{[part.partTypeName, lifeLine(part)].filter(Boolean).join(' · ')}</Text>
-                  </View>
-                  <Chip label={STATUS_LABEL[status]} tone={STATUS_TONE[status]} />
+                <View key={part.airsoftUnitPartId} style={{ borderTopWidth: i ? border.hair : 0, borderTopColor: color.hair }}>
+                  <Tap
+                    onPress={() => setSelectedId(open ? null : part.airsoftUnitPartId)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: open }}
+                    accessibilityLabel={`${part.partName}, ${STATUS_LABEL[status]}`}
+                    accessibilityHint={open ? 'Hides its details' : 'Shows its photo and details'}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: open ? color.derived : 'transparent' }}
+                    pressedStyle={{ opacity: 0.7 }}
+                  >
+                    <PartPhoto uploadId={part.photoUploadId} label={part.partName} style={{ width: 48, height: 48, borderRadius: radius.sm }} />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={{ ...textStyle(typeScale.body), fontFamily: font.bodyMedium, color: color.ink }}>{part.partName}</Text>
+                      <Text style={{ ...textStyle(typeScale.helper), color: color.steel }}>{[part.partTypeName, lifeLine(part)].filter(Boolean).join(' · ')}</Text>
+                    </View>
+                    <Chip label={STATUS_LABEL[status]} tone={STATUS_TONE[status]} solid={status === 'bad'} />
+                  </Tap>
+                  {open ? (
+                    <View style={{ padding: 8, paddingTop: 0, backgroundColor: color.derived }}>
+                      <UnitPartInfo title={part.partName} part={part} status={status} />
+                    </View>
+                  ) : null}
                 </View>
               );
             })}

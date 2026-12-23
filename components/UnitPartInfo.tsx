@@ -8,6 +8,7 @@ import { Button } from './Button';
 import { Card } from './Card';
 import { Chip } from './Chip';
 import { KV } from './KV';
+import { PartPhoto } from './PartPhoto';
 
 type UnitPartInfoProps = {
   /** The part's own name, or the assembly's when its own part isn't recorded. */
@@ -29,7 +30,7 @@ function installedLabel(date: string | null): string {
 }
 
 /**
- * The selected part on the unit parts map: its photo (none recorded yet),
+ * The selected part on the unit parts map: its item's photo (BE-44),
  * name and status, code, install date, time on the unit and the life left.
  * The status is the map's (the worse of age and the recorded condition); the
  * life bar is age alone, so when a recorded condition is the reason, it says so.
@@ -49,9 +50,13 @@ export function UnitPartInfo({ title, part, status, assembly }: UnitPartInfoProp
   return (
     <Card>
       <View style={{ gap: 12 }}>
-        <View style={{ height: 64, borderRadius: radius.md, backgroundColor: color.derived, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ ...textStyle(typeScale.helper), color: color.steel }}>No photo of this part yet</Text>
-        </View>
+        {part?.photoUploadId ? (
+          <PartPhoto uploadId={part.photoUploadId} label={title} style={{ height: 180, borderRadius: radius.md }} />
+        ) : (
+          <View style={{ height: 64, borderRadius: radius.md, backgroundColor: color.derived, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ ...textStyle(typeScale.helper), color: color.steel }}>No photo of this part yet</Text>
+          </View>
+        )}
 
         <View style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>

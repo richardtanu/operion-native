@@ -10,6 +10,7 @@ export { HistoryList, actorLabel } from './HistoryList';
 export { KV } from './KV';
 export { ListGroup, ListRow } from './ListGroup';
 export { MenuGrid, type MenuTileItem } from './MenuGrid';
+export { PartPhoto } from './PartPhoto';
 export { PhotoPicker, type UploadedPhoto } from './PhotoPicker';
 export { Row } from './Row';
 export { Screen } from './Screen';

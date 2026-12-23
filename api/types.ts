@@ -140,6 +140,8 @@ export interface PartResponse {
   tenantName: string;
   /** BE-28: HQ's price for it (a store item shows its HQ item's). Null unless OWNER+ or an HQ admin. */
   hqPrice: number | null;
+  /** BE-44: the item's photo (an upload; view it with GET /uploads/{id}), or null. */
+  photoUploadId: string | null;
 }
 
 /** PATCH /parts/{id}/hq-flags — HQ admins only. Null leaves a value unchanged; selling needs a price (BE-28). */
@@ -878,7 +880,7 @@ export interface StockAdjustmentResponse {
 
 // ---------- Uploads (BE-23) ----------
 
-export type UploadPurpose = 'GOODS_RECEIPT_PHOTO' | 'EXPENSE_RECEIPT' | 'PURCHASE_RECEIPT';
+export type UploadPurpose = 'GOODS_RECEIPT_PHOTO' | 'EXPENSE_RECEIPT' | 'PURCHASE_RECEIPT' | 'PART_PHOTO';
 
 /** POST /uploads — JPEG/PNG/WebP/PDF, at most 5 MB. Type and size are signed into the URL. */
 export interface CreateUploadRequest {
@@ -1036,4 +1038,6 @@ export interface UnitPartResponse {
   daysLeft: number | null;
   lifeStatus: PartLifeStatus | null;
   barcode: string | null;
+  /** BE-44: the fitted item's photo (one per item, the latest set), or null. */
+  photoUploadId: string | null;
 }

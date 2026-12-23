@@ -10,6 +10,15 @@ Regenerate this by re-reading the backend rather than hand-editing if it drifts 
 
 ---
 
+## Changes since BE-43 (backend `main` b91d9a7, 24 Dec 2026)
+
+Read from source on backend `main` (`module/part` `PartService.setPhoto`, `PartController`, `PartResponse`; `module/upload` `UploadPurpose`, `UploadService.latestAttachedIds`; `module/unitpart` `AirsoftUnitPartResponse`) and checked live against the local database the same day.
+
+| Change | Status / shape | Mobile handling |
+|---|---|---|
+| A photo on each item (BE-44) | New upload purpose `PART_PHOTO`. `PUT /parts/{partId}/photo` with `{ uploadId }`: the store's MANAGER+ or an ADMIN, for an item of the caller's own store (else `400 "Part not found"`). The upload must be the caller's, unattached, purpose `PART_PHOTO`, and an image (`400 "An item's photo must be an image: JPEG, PNG or WebP"`, nothing attached). Returns the item. One photo per item, not per fitted piece: setting another keeps the old upload, but the latest attached is the one shown. | The app doesn't set photos yet (no input forms in v1); the Hi-Capa's photos were loaded with a script. `UploadPurpose` in `api/types.ts` includes `PART_PHOTO`. |
+| Items and unit parts say which photo (BE-44) | `PartResponse` and every unit-part row (`GET /unit-parts/{unitId}`, `/unit-parts/history/{unitId}`) add `photoUploadId` (UUID or `null`). View it with `GET /uploads/{id}`: a 5-minute signed `getUrl`, visible to the item's store and the stores above it. | `lib/useUploadUrl.ts` asks once per photo, shares the link across the screen and asks again before it expires. `components/PartPhoto.tsx` shows it whole on a light plate in the map's photo boxes, the part panel (180 pt) and the parts list (48 pt thumbnails). |
+
 ## Changes since BE-41 (backend `main` 12e2828, 23 Dec 2026)
 
 Read from source on backend `main` (`module/unitpart` `AirsoftUnitPart*`, `module/airsoft` `AirsoftUnit*`, `module/maintenance` `PartLifeRule`, `PartLifeStatus`, `MaintenancePolicyService`) and checked live against the local database the same day.
@@ -19,7 +28,7 @@ Read from source on backend `main` (`module/unitpart` `AirsoftUnitPart*`, `modul
 | A unit's parts are read in your tree (BE-43) | `GET /unit-parts/{unitId}` (fitted parts) and `GET /unit-parts/history/{unitId}` (fitted and removed) now check the unit is in the caller's tree. A unit outside it, or a made-up id, gets the same `400 "Unit not found"`, so the answer never says whether the id exists. HQ can open its stores' units. No token → 401. Anyone signed in at the store can read; there is no role check. | `api/units.ts` `listFittedParts`. The unit page shows the server's message in a red note and loads again each time it is opened. |
 | Each part's life, worked out once on the server (BE-43) | `AirsoftUnitPartResponse` adds `partId`, `expectedLifespanDays`, `daysOnUnit`, `daysLeft`, `lifeStatus`, `barcode`. `lifeStatus` is `NO_LIFESPAN` (no lifespan on the part), `REPLACE` (`daysLeft` ≤ 0), `DUE_SOON` (`daysLeft` ≤ the store's `partEndOfLifeWarningDays`, default 30) or `GOOD`. `daysLeft` and `lifeStatus` are filled only for fitted parts; removed rows in history carry `daysOnUnit` (same as `usageDays`) and no `lifeStatus`. `barcode` is the scanned part instance's code, or `null` if the part was never scanned. One rule (`PartLifeRule`) also feeds the preventive-maintenance suggestions, so the two never disagree. | `lib/unitParts/status.ts`: the pin colour is the worse of `lifeStatus` and the recorded `condition` (`FAILED` → Replace, `WORN` → Due soon). The app never recomputes life from dates. |
 | The unit list says whose unit it is (BE-43) | `GET /airsoft-units` returns the units of the caller's tree. `AirsoftUnitResponse` adds `tenantId`, `tenantName`, `healthScore`. | Units list (UNIT-01) shows the store and health on each card. |
-| Not changed | `GET /airsoft-units/{id}/overview` still answers for the caller's own store only. There is no part photo, unit photo, or "part inside an assembly" link (`parent_unit_part_id`) yet; the app's per-platform layout decides which parts sit inside the gearbox. | The map shows "No photo" boxes; assemblies come from `lib/unitParts/layouts.ts`. |
+| Not changed | `GET /airsoft-units/{id}/overview` still answers for the caller's own store only. There is no part photo (added in BE-44, above), unit photo, or "part inside an assembly" link (`parent_unit_part_id`) yet; the app's per-platform layout decides which parts sit inside the gearbox. | Assemblies come from `lib/unitParts/layouts.ts`. |
 
 ## Changes since BE-28 (backend `main` 6ea67d6, 30 Oct 2026)
 
@@ -259,6 +268,7 @@ manualDailyUsage: number | null
 manualReorderPoint: number | null
 retired: boolean
 retiredAt: string | null        // LocalDateTime
+photoUploadId: UUID | null      // BE-44: the item's photo; view with GET /uploads/{id}
 ```
 
 ### Picker-backing endpoints — confirmed to exist, so `categoryId`/`partTypeId` are never raw-UUID-blind

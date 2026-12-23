@@ -5,6 +5,7 @@ import { lightTheme } from '../theme/themes/light';
 import { useTheme } from '../theme/ThemeContext';
 import type { MapNode } from '../lib/unitParts/buildMap';
 import { STATUS_LABEL, type MapStatus } from '../lib/unitParts/status';
+import { PartPhoto } from './PartPhoto';
 import { Tap } from './Tap';
 
 type UnitPartsMapProps = {
@@ -166,7 +167,7 @@ export function UnitPartsMap({ nodes, aspect, photo, Diagram, faded, selectedId,
                   }}
                   pressedStyle={{ opacity: 0.7 }}
                 >
-                  <Text style={{ fontFamily: font.body, fontSize: 10, color: plate.steel }}>No photo</Text>
+                  <PartPhoto uploadId={node.part?.photoUploadId} label={node.label} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 4, backgroundColor: plate.derived }} />
                   <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: pinColor[node.status] }} />
                   {node.opens ? (
                     <View style={{ position: 'absolute', right: 3, top: 3, width: 16, height: 16, borderRadius: 4, backgroundColor: plate.ink, alignItems: 'center', justifyContent: 'center' }}>
