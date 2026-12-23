@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Operion unit parts map</title>
+<meta name="claude:search" content="Interactive mock-up of a unit parts screen for an inventory app. A photo of an airsoft AK unit has numbered pins joined by lines to part photos. Tapping a pin or photo shows that part's image, condition, install date and remaining life. The gearbox pin opens a second view of the parts inside it. Exploded parts view, digital twin.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9dad7,#1d1f20);--card:light-dark(#fff,#2a2d2e);--ink:light-dark(#1c1e1f,#f1f1ee);--dim:light-dark(#575c5e,#b3b8b9);--line:light-dark(#b4b8b8,#565b5d);--haz:#ffc800;--ok:light-dark(#23703d,#79cf94);--soon:light-dark(#8a5700,#ffc04d);--bad:light-dark(#b3261e,#ff9087)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid light-dark(#0b5cad,#8cc4ff);outline-offset:2px}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0}
+main{max-width:1100px;margin:auto;padding:16px}
+.none{--s:var(--dim)}.ok{--s:var(--ok)}.soon{--s:var(--soon)}.bad{--s:var(--bad)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:12px}
+h1{font-size:34px}header p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.seg{display:flex;border:1px solid var(--ink);border-radius:3px;overflow:hidden}
+.seg button{min-height:44px;padding:0 18px;border:0;background:none;font-weight:600}
+.seg [aria-pressed=true]{background:var(--haz);color:#1c1e1f}
+.wrap{display:grid;gap:12px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:start}}
+#stage{color-scheme:light;color:var(--ink);position:relative;background:var(--card);border-radius:4px;padding:10px 8px;display:grid;gap:34px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;position:relative;z-index:2}
+.part{background:none;border:0;padding:0;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:13px;line-height:1.15}
+.top .part{justify-content:flex-end}
+.box{grid-template:minmax(0,1fr)/minmax(0,1fr);text-align:center;width:100%;max-width:120px;height:62px;border:1.5px solid var(--line);border-radius:3px;background:light-dark(#eceded,#c9cccb);display:grid;place-items:center;padding:5px;color:#41474a;font-size:13px}
+.box img{min-height:0;width:100%;height:100%;object-fit:contain}
+.part[aria-pressed=true] .box{border-color:var(--haz);box-shadow:0 0 0 2px var(--haz)}
+.part[aria-pressed=true] span{font-weight:600}
+#gun{position:relative}#gun>img{display:block;width:100%;transition:opacity .2s;aspect-ratio:1600/620}
+.in #gun>img{opacity:.3}
+#back{min-height:44px;border:1px solid var(--ink);background:none;border-radius:3px;padding:0 14px;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px}[hidden]{display:none!important}
+.open{min-height:44px;border:0;border-radius:3px;background:var(--haz);color:#1c1e1f;font-weight:600;padding:0 14px}
+.more{position:relative}.more::after{content:"+";position:absolute;right:4px;top:2px;width:18px;height:18px;border-radius:2px;background:#1c1e1f;color:#fff;font:600 15px/17px Barlow,sans-serif;text-align:center}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.pin{position:absolute;z-index:3;width:44px;height:44px;margin:-22px;border:0;background:none;padding:0;display:grid;place-items:center}
+.pin i{width:16px;height:16px;border-radius:50%;background:var(--s);border:3px solid #fff;box-shadow:0 0 0 1.5px #1c1e1f}
+.pin[aria-pressed=true] i{width:22px;height:22px;box-shadow:0 0 0 4px var(--haz)}
+</style>
+<header><div><h1 id="title">AK-47, unit AK-01</h1><p id="sub">Unit code, dates and conditions are sample data.</p></div>
+<div class="acts"><button id="back" hidden>Back to unit</button><div class="seg" id="seg" role="group" aria-label="Parts shown"><button id="bx" aria-pressed="true">External</button><button id="bn" aria-pressed="false">Internal</button></div></div></header>
+<div class="wrap"><section id="stage" aria-label="Parts on this unit">
+<svg id="wires" aria-hidden="true"></svg>
+<div class="rail top" id="top"></div>
+<div id="gun"><img id="photo" src="unit.webp" alt="AK-47 airsoft unit, side view"><div id="pins"></div></div>
+<div class="rail" id="bot"></div></section>
+<style>
+#info{background:var(--card);border-radius:4px;padding:14px;display:grid;gap:12px}
+#shot{grid-template:minmax(0,1fr)/minmax(0,1fr);height:190px;border-radius:3px;background:light-dark(#eceded,#c9cccb);display:grid;place-items:center;padding:14px;color:#41474a;text-align:center;overflow:hidden}
+#shot.nil{height:84px}#shot img{width:100%;height:100%;object-fit:contain}
+.hd{display:flex;justify-content:space-between;gap:10px;align-items:center}h2{font-size:26px}
+.tag{color:var(--s);border:1.5px solid var(--s);border-radius:3px;padding:3px 9px;font-weight:600;font-size:14px;flex:none}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}dt{color:var(--dim)}dd{margin:0;text-align:right}
+.sku{font-family:"IBM Plex Mono",monospace;font-size:14px}
+.bar{height:10px;background:var(--bg);border-radius:2px;overflow:hidden}.bar b{display:block;height:100%;background:var(--s)}
+#info p{margin:6px 0 0;font-size:14px;color:var(--dim)}
+</style>
+<section id="info" aria-live="polite" aria-label="Selected part"></section></div></main>
+<script src="parts.js"></script><script>{
+const $=i=>document.getElementById(i);
+let layer='x',inside=null,sel='magazine';
+const kids=id=>PARTS.filter(p=>p.inside===id);
+const shown=()=>PARTS.filter(p=>inside?p.inside===inside:!p.inside&&p.layer===layer);
+const own=p=>!p.life?0:p.days>=p.life?3:p.days/p.life>.85?2:1;
+// an assembly takes the worst condition of itself and everything inside it
+const level=p=>Math.max(own(p),...kids(p.id).map(level));
+const LV=[['none','No lifespan set'],['ok','Good'],['soon','Due soon'],['bad','Replace']];
+const date=p=>{const d=new Date(UNIT.asOf+'T12:00');d.setDate(d.getDate()-p.days);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const pic=(p,big)=>p.photo?`<img src="${p.photo}" alt="${big?p.name+' photo':''}">`:big?'No photo of this part yet':'No photo';
+function draw(){
+ const A=shown(),a=inside&&PARTS.find(p=>p.id===inside);
+ $('stage').className=!inside&&layer==='i'?'in':'';
+ $('title').textContent=a?`${a.name}, ${UNIT.code}`:`${UNIT.name}, unit ${UNIT.code}`;
+ $('sub').textContent=a?`${ASSEMBLY[inside].note}. Dates and conditions are sample data.`:'Unit code, dates and conditions are sample data.';
+ $('photo').src=a?ASSEMBLY[inside].photo:UNIT.photo;$('photo').alt=a?`${a.name} opened, side view diagram`:`${UNIT.name} airsoft unit, side view`;
+ $('back').hidden=!a;$('seg').hidden=!!a;
+ $('bx').setAttribute('aria-pressed',layer==='x');$('bn').setAttribute('aria-pressed',layer==='i');
+ [0,1].forEach(r=>$(r?'bot':'top').innerHTML=A.filter(p=>p.rail===r).map(p=>`<button class="part" data-id="${p.id}" aria-pressed="${p.id===sel}">${r?'':`<span>${p.name}</span>`}<div class="box ${kids(p.id).length?'more':''}">${pic(p)}</div>${r?`<span>${p.name}</span>`:''}</button>`).join(''));
+ $('pins').innerHTML=A.map(p=>`<button class="pin ${LV[level(p)][0]}" data-id="${p.id}" aria-pressed="${p.id===sel}" aria-label="${p.name}, ${LV[level(p)][1]}" style="left:${p.x}%;top:${p.y}%"><i></i></button>`).join('');
+ const p=PARTS.find(q=>q.id===sel),[c,t]=LV[level(p)],left=p.life-p.days,K=kids(p.id),bad=K.filter(q=>level(q)===3).length;
+ $('info').innerHTML=`<div id="shot"${p.photo?'':' class="nil"'}>${pic(p,1)}</div><div class="hd"><h2>${p.name}</h2><span class="tag ${c}">${t}</span></div>`
+ +(K.length?`<p>${K.length} parts inside, ${bad} to replace</p><button class="open" data-open="${p.id}">Open ${p.name.toLowerCase()}</button>`:'')
+ +`<dl><dt>Part code</dt><dd class="sku">${p.sku}</dd><dt>Installed</dt><dd>${date(p)}</dd><dt>Time on unit</dt><dd>${p.days} days</dd></dl>`
+ +(p.life?`<div class="${c}"><div class="bar"><b style="width:${Math.min(100,p.days/p.life*100)}%"></b></div><p>${left>0?`About ${left} days left of ${p.life}`:`${-left} days past its ${p.life}-day life`}</p></div>`:'');
+ wires();
+}
+function wires(){
+ const s=$('stage').getBoundingClientRect(),g=$('gun').getBoundingClientRect();
+ $('wires').innerHTML=shown().map(p=>{const b=document.querySelector(`.part[data-id="${p.id}"] .box`).getBoundingClientRect(),
+ x=b.left+b.width/2-s.left,y=(p.rail?b.top:b.bottom)-s.top,X=g.left-s.left+g.width*p.x/100,Y=g.top-s.top+g.height*p.y/100,on=p.id===sel;
+ const e=y+(p.rail?-12:12),d=`M${x} ${y}V${e}L${X} ${Y}`;
+ return (on?`<path d="${d}" fill="none" stroke="#1c1e1f" stroke-width="5"/>`:'')+`<path d="${d}" fill="none" stroke="${on?'#ffc800':'var(--dim)'}" stroke-width="${on?3:1.3}"/>`}).join('');
+}
+function open(id){inside=id;sel=kids(id).reduce((a,b)=>level(b)>level(a)?b:a).id;draw();$('back').focus({preventScroll:true})}
+function close(){layer='i';sel=inside;inside=null;draw();document.querySelector(`.pin[data-id="${sel}"]`).focus({preventScroll:true})}
+$('stage').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;
+ if(b.classList.contains('pin')&&kids(id).length)return open(id);
+ const c=b.classList.contains('pin')?'.pin':'.part';sel=id;draw();document.querySelector(`${c}[data-id="${id}"]`).focus({preventScroll:true})});
+$('info').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open)});
+$('back').onclick=close;
+$('bx').onclick=()=>{layer='x';sel='magazine';draw()};$('bn').onclick=()=>{layer='i';sel='gearbox';draw()};
+draw();const ro=new ResizeObserver(wires);ro.observe($('stage'));
+}</script></body></html>
