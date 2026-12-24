@@ -14,8 +14,17 @@
         "buildType": "apk"
       }
     },
+    "sit": {
+      "extends": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://operion-sit.onrender.com"
+      }
+    },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://operion-services-production.up.railway.app"
+      }
     }
   },
   "submit": {
